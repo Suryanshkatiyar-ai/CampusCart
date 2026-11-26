@@ -1,0 +1,307 @@
+
+{% extends "base.html" %}
+
+{% block title %}Smart Semester Kits | CampusCart{% endblock %}
+
+{% block content %}
+
+<section class="kit-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="kit-page-heading reveal">
+
+        <span class="eyebrow">
+            ✦ PERSONALIZED FOR YOUR ACADEMICS
+        </span>
+
+        <h1>
+            Your semester.<br>
+            <span class="gradient-text">Your smart kit.</span>
+        </h1>
+
+        <p>
+            Select your engineering branch and semester.
+            CampusCart will recommend useful academic essentials
+            for your studies.
+        </p>
+
+    </div>
+
+
+    <!-- GENERATOR FORM -->
+
+    <div class="kit-generator-card reveal">
+
+        <div class="generator-title">
+
+            <span class="generator-icon">✦</span>
+
+            <div>
+                <h2>Build your semester kit</h2>
+
+                <p>
+                    Tell us about your academic journey.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form method="GET"
+              action="{{ url_for('main.semester_kits') }}"
+              class="kit-generator-form">
+
+            <div class="kit-select-group">
+
+                <label for="branch">Your Branch</label>
+
+                <select id="branch"
+                        name="branch"
+                        required>
+
+                    <option value="">Select your branch</option>
+
+                    {% for code, name in branches.items() %}
+
+                        <option value="{{ code }}"
+                            {% if selected_branch == code %}selected{% endif %}>
+
+                            {{ name }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="kit-select-group">
+
+                <label for="semester">Current Semester</label>
+
+                <select id="semester"
+                        name="semester"
+                        required>
+
+                    <option value="">Select semester</option>
+
+                    {% for sem in range(1, 9) %}
+
+                        <option value="{{ sem }}"
+                            {% if selected_semester == sem %}selected{% endif %}>
+
+                            Semester {{ sem }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <button type="submit" class="primary-btn">
+                Generate My Kit ✦
+            </button>
+
+        </form>
+
+    </div>
+
+
+
+    <!-- GENERATED KIT -->
+
+    {% if generated %}
+
+    <section class="generated-kit">
+
+        <div class="generated-heading">
+
+            <span class="eyebrow">YOUR PERSONALIZED RECOMMENDATIONS</span>
+
+            <h2>
+                Here's your <span class="gradient-text">kit.</span>
+            </h2>
+
+            <p>
+                {{ branches[selected_branch] }}
+                · Semester {{ selected_semester }}
+            </p>
+
+        </div>
+
+
+        <div class="kit-items-grid">
+
+            {% for item in kit_items %}
+
+            <article class="kit-item-card reveal">
+
+                <div class="kit-item-top">
+
+                    <span class="kit-item-icon">
+                        {% if item.category == 'Books' %}
+                            📚
+                        {% elif item.category == 'Electronics' %}
+                            💻
+                        {% elif item.category == 'Lab Essentials' %}
+                            🔬
+                        {% else %}
+                            ✏️
+                        {% endif %}
+                    </span>
+
+                    <span class="kit-category">
+                        {{ item.category }}
+                    </span>
+
+                </div>
+
+
+                <h3>{{ item.name }}</h3>
+
+                <p>{{ item.reason }}</p>
+
+                <span class="kit-recommended">
+                    ✦ RECOMMENDED
+                </span>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- AVAILABLE MARKETPLACE PRODUCTS -->
+
+        <div class="kit-matches">
+
+            <div class="generated-heading">
+
+                <span class="eyebrow">REAL STUDENT LISTINGS</span>
+
+                <h2>
+                    Available on <span class="gradient-text">CampusCart.</span>
+                </h2>
+
+                <p>
+                    These active listings match the categories
+                    in your recommended kit.
+                </p>
+
+            </div>
+
+
+            {% if matching_listings %}
+
+                <div class="kit-match-grid">
+
+                    {% for product in matching_listings %}
+
+                    <a href="{{ url_for('main.listing_detail', listing_id=product.id) }}"
+                       class="kit-match-card">
+
+                        <div class="kit-match-image">
+
+                            {% if product.image_url %}
+
+                                <img src="{{ product.image_url }}"
+                                     alt="{{ product.title }}"
+                                     loading="lazy">
+
+                            {% else %}
+
+                                <div class="kit-no-image">📦</div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="kit-match-info">
+
+                            <span class="kit-category">
+                                {{ product.category }}
+                            </span>
+
+                            <h3>{{ product.title }}</h3>
+
+                            <p>
+                                Listed by {{ product.seller.full_name }}
+                            </p>
+
+                            <strong>
+
+                                {% if product.listing_type == 'BORROW' %}
+                                    FREE
+                                {% else %}
+                                    ₹{{ product.price }}
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="kit-no-match">
+
+                    <span>⌕</span>
+
+                    <h3>No matching listings yet.</h3>
+
+                    <p>
+                        You can still use your recommended kit.
+                        New student listings will appear here when available.
+                    </p>
+
+                    <a href="{{ url_for('main.create_listing') if current_user.is_authenticated else url_for('main.login') }}"
+                       class="glass-btn">
+
+                        Post a Product ↗
+
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- BOTTOM INFORMATION -->
+
+    <section class="kit-info reveal">
+
+        <span>✦</span>
+
+        <h3>Designed around student life.</h3>
+
+        <p>
+            Our recommendations are starter suggestions based on
+            branch and semester. Always check your current university
+            syllabus before purchasing academic materials.
+        </p>
+
+    </section>
+
+
+</section>
+
+{% endblock %}

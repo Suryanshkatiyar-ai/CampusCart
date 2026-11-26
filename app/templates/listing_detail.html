@@ -1,0 +1,658 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ product.title }} | CampusCart{% endblock %}
+
+{% block content %}
+
+<section class="detail-section">
+
+    <a href="{{ url_for('main.home') }}#marketplace"
+       class="back-link">
+        ← Back to Marketplace
+    </a>
+
+
+    <div class="detail-card">
+
+        <div class="detail-image">
+
+            {% if product.image_url %}
+
+                <img src="{{ product.image_url }}"
+                     alt="{{ product.title }}">
+
+            {% else %}
+
+                <img
+                    src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=1000&q=85"
+                    alt="Product image">
+
+            {% endif %}
+
+            <span class="detail-type">
+                {{ product.listing_type }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-information">
+
+            <span class="eyebrow">
+                {{ product.category }}
+            </span>
+
+            <h1>{{ product.title }}</h1>
+
+            <span class="detail-condition">
+                {{ product.condition }}
+            </span>
+
+            <div class="detail-price">
+
+                {% if product.listing_type == 'BORROW' %}
+                    FREE
+                {% else %}
+                    ₹{{ product.price }}
+                {% endif %}
+
+            </div>
+
+            <span class="price-explanation">
+                {% if product.listing_type == 'RENT' %}
+                    Rental charge specified by seller
+                {% elif product.listing_type == 'BORROW' %}
+                    Free borrowing listing
+                {% else %}
+                    Listed selling price
+                {% endif %}
+            </span>
+
+            <div class="detail-divider"></div>
+
+            <h3>About this product</h3>
+
+            <p class="detail-description">
+                {{ product.description }}
+            </p>
+
+            <div class="seller-card">
+
+                <span class="seller-avatar">
+                    {{ product.seller.full_name[0]|upper }}
+                </span>
+
+                <div>
+                    <span class="seller-label">LISTED BY</span>
+
+                    <strong>
+                        {{ product.seller.full_name }}
+                    </strong>
+
+                    <p>{{ product.seller.college }}</p>
+                </div>
+
+            </div>
+
+            {% if current_user.is_authenticated
+                  and current_user.id == product.seller_id %}
+
+                <div class="owner-notice">
+                    This is your listing.
+                </div>
+
+           
+{% elif current_user.is_authenticated %}
+
+    <form method="POST"
+          action="{{ url_for('main.add_to_cart', listing_id=product.id) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit" class="primary-btn detail-action">
+            Add to Cart ↗
+        </button>
+
+    </form>
+
+{% else %}
+
+    <a href="{{ url_for('main.login') }}"
+       class="primary-btn detail-action">
+        Login to Continue ↗
+    </a>
+
+{% endif %}
+```
+
+Agar old `else` block already present hai, toh dhyan rakhna ki template mein duplicate `{% else %}` na reh jaye. Final conditional structure owner → authenticated buyer → guest hona chahiye.
+
+---
+
+## 6.8 – Navbar mein Cart aur Orders add karo
+
+Open:
+
+```text
+app/templates/base.html
+```
+
+Authenticated user wale block mein, `My Dashboard` link ke baad ye do links add karo:
+
+```html
+<a href="{{ url_for('main.cart') }}" class="login-link">
+    Cart 🛒
+</a>
+
+<a href="{{ url_for('main.orders') }}" class="login-link">
+    Orders
+</a>
+```
+
+Ab login hone ke baad navbar se Cart aur My Orders directly open kar sakte ho.
+
+---
+
+## 6.9 – Neon Glass Cart & Orders styling
+
+Ab `app/static/css/style.css` open karo aur bilkul bottom mein ye CSS add karo:
+
+<CodeBlock language="css" editable>
+/* =====================================
+   CART, CHECKOUT & ORDER PAGES
+===================================== */
+
+.cart-section,
+.checkout-section,
+.orders-section {
+    width: min(1150px, calc(100% - 35px));
+    margin: 75px auto;
+}
+
+.cart-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.cart-heading h1 {
+    font-size: clamp(38px, 5vw, 58px);
+    letter-spacing: -2px;
+    margin: 18px 0;
+}
+
+.cart-heading p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.cart-layout {
+    display: grid;
+    grid-template-columns: 1.6fr 0.8fr;
+    align-items: start;
+    gap: 25px;
+}
+
+.cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.cart-item-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+
+    backdrop-filter: blur(16px);
+    transition: 0.3s;
+}
+
+.cart-item-card:hover {
+    border-color: rgba(198,255,82,0.4);
+    transform: translateY(-3px);
+}
+
+.cart-product-image {
+    width: 115px;
+    height: 115px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #20283a;
+
+    display: grid;
+    place-items: center;
+    font-size: 35px;
+}
+
+.cart-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cart-product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.cart-product-info h3 {
+    font-size: 14px;
+    margin: 9px 0;
+}
+
+.cart-product-info p {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.cart-product-info > strong {
+    display: block;
+    margin-top: 12px;
+    color: var(--lime);
+    font-size: 17px;
+}
+
+.remove-cart-btn {
+    padding: 9px 12px;
+    background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.2);
+    border-radius: 8px;
+    color: #fca5a5;
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.remove-cart-btn:hover {
+    background: rgba(248,113,113,0.18);
+}
+
+.unavailable-label {
+    display: inline-block;
+    margin-top: 8px;
+    color: #fca5a5;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.cart-summary {
+    position: sticky;
+    top: 110px;
+    padding: 28px;
+
+    background: rgba(255,255,255,0.065);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+
+    backdrop-filter: blur(20px);
+}
+
+.cart-summary h2 {
+    font-size: 21px;
+    margin: 15px 0 25px;
+}
+
+.summary-line,
+.summary-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.summary-line {
+    padding: 15px 0;
+    color: var(--muted);
+    font-size: 11px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.summary-line strong {
+    color: var(--white);
+}
+
+.summary-total {
+    margin: 22px 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--glass-border);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.summary-total strong {
+    color: var(--lime);
+    font-size: 24px;
+}
+
+.checkout-button {
+    width: 100%;
+}
+
+.cart-summary > p {
+    margin-top: 15px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.cart-empty {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 320px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+    text-align: center;
+
+    background: var(--glass);
+    border: 1px dashed var(--glass-border);
+    border-radius: 18px;
+}
+
+.cart-empty > span {
+    font-size: 55px;
+}
+
+.cart-empty h3 {
+    font-size: 21px;
+}
+
+.cart-empty p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* CHECKOUT */
+
+.checkout-card {
+    display: grid;
+    grid-template-columns: 1fr 0.9fr;
+    gap: 30px;
+
+    padding: 30px;
+
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+
+    backdrop-filter: blur(20px);
+}
+
+.checkout-card h2 {
+    font-size: 19px;
+    margin: 15px 0 25px;
+}
+
+.checkout-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 17px 0;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.checkout-item strong {
+    font-size: 12px;
+}
+
+.checkout-item p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.checkout-payment > p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.pickup-notice {
+    margin-top: 20px;
+    padding: 15px;
+
+    color: var(--cyan);
+    background: rgba(94,234,212,0.08);
+    border: 1px solid rgba(94,234,212,0.2);
+    border-radius: 11px;
+
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.checkout-payment .listing-submit {
+    width: 100%;
+}
+
+/* ORDERS */
+
+.orders-list {
+    max-width: 900px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.order-card {
+    display: block;
+    padding: 25px;
+
+    color: var(--white);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 17px;
+
+    transition: 0.3s;
+}
+
+.order-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(198,255,82,0.35);
+}
+
+.order-card-top,
+.order-card-bottom,
+.order-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.order-card-top h3 {
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+.order-status {
+    padding: 9px 13px;
+    border-radius: 25px;
+
+    color: var(--lime);
+    background: rgba(198,255,82,0.1);
+
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.order-products-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 20px 0;
+}
+
+.order-products-preview span {
+    padding: 8px 11px;
+    border-radius: 8px;
+
+    background: rgba(255,255,255,0.07);
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.order-card-bottom {
+    padding-top: 16px;
+    border-top: 1px solid var(--glass-border);
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.order-card-bottom strong {
+    color: var(--lime);
+    font-size: 17px;
+}
+
+/* ORDER TRACKING */
+
+.order-detail-card {
+    max-width: 900px;
+    margin: auto;
+    padding: 30px;
+
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+
+    backdrop-filter: blur(20px);
+}
+
+.order-detail-header {
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.order-detail-header h2 {
+    font-size: 20px;
+    margin-top: 10px;
+}
+
+.tracking-timeline {
+    margin: 35px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.tracking-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    opacity: 0.4;
+}
+
+.tracking-step.active {
+    opacity: 1;
+}
+
+.tracking-step > span {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.tracking-step.active > span {
+    background: var(--lime);
+    color: #101827;
+    border-color: var(--lime);
+}
+
+.tracking-step strong {
+    font-size: 12px;
+}
+
+.tracking-step p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.ordered-products-heading {
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid var(--glass-border);
+}
+
+@media(max-width: 800px) {
+
+    .cart-layout,
+    .checkout-card {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-summary {
+        position: static;
+    }
+}
+
+@media(max-width: 500px) {
+
+    .cart-item-card {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .cart-product-image {
+        width: 85px;
+        height: 85px;
+    }
+
+    .cart-item-card form {
+        margin-left: auto;
+    }
+
+    .checkout-card,
+    .order-detail-card {
+        padding: 19px;
+    }
+
+    .order-card-top,
+    .order-detail-header {
+        align-items: flex-start;
+    }
+}
+
+
+            {% else %}
+
+                <a href="{{ url_for('main.login') }}"
+                   class="primary-btn detail-action">
+                    Login to Continue ↗
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,192 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ wanted_request.title }} | CampusCart{% endblock %}
+
+{% block content %}
+
+<section class="wanted-detail-page">
+
+    <a href="{{ url_for('main.wanted_board') }}"
+       class="back-link">
+        ← Back to Wanted Board
+    </a>
+
+
+    <!-- REQUEST DETAILS -->
+
+    <div class="wanted-detail-card reveal">
+
+        <div class="wanted-detail-top">
+
+            <span class="eyebrow">WANTED PRODUCT REQUEST</span>
+
+            <span class="wanted-status">OPEN</span>
+
+        </div>
+
+
+        <span class="kit-category">
+            {{ wanted_request.category }}
+        </span>
+
+
+        <h1>
+            {{ wanted_request.title }}
+        </h1>
+
+
+        <p class="wanted-long-description">
+            {{ wanted_request.description }}
+        </p>
+
+
+        <div class="wanted-request-meta">
+
+            <div>
+                <span>REQUESTED BY</span>
+                <strong>{{ wanted_request.user.full_name }}</strong>
+            </div>
+
+
+            <div>
+                <span>MAXIMUM BUDGET</span>
+
+                <strong>
+                    {% if wanted_request.max_price and wanted_request.max_price > 0 %}
+                        ₹{{ wanted_request.max_price }}
+                    {% else %}
+                        No limit
+                    {% endif %}
+                </strong>
+            </div>
+
+
+            <div>
+                <span>CATEGORY</span>
+                <strong>{{ wanted_request.category }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MATCHED PRODUCTS -->
+
+    <div class="wanted-matching-section">
+
+        <div class="generated-heading">
+
+            <span class="eyebrow">SMART MATCHING ENGINE</span>
+
+            <h2>
+                Products that <span class="gradient-text">match.</span>
+            </h2>
+
+            <p>
+                Active student listings matching your category,
+                keywords and budget.
+            </p>
+
+        </div>
+
+
+        {% if matched_listings %}
+
+        <div class="product-grid">
+
+            {% for product in matched_listings %}
+
+            <a href="{{ url_for('main.listing_detail', listing_id=product.id) }}"
+               class="product-card reveal">
+
+                <div class="product-image">
+
+                    {% if product.image_url %}
+
+                        <img src="{{ product.image_url }}"
+                             alt="{{ product.title }}"
+                             loading="lazy">
+
+                    {% else %}
+
+                        <img
+                            src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=900&q=85"
+                            alt="Campus product">
+
+                    {% endif %}
+
+
+                    <span class="product-mode">
+                        {{ product.listing_type }}
+                    </span>
+
+                    <span class="image-category">
+                        {{ product.category }}
+                    </span>
+
+                </div>
+
+
+                <div class="product-details">
+
+                    <span class="product-condition">
+                        {{ product.condition }}
+                    </span>
+
+                    <h3>{{ product.title }}</h3>
+
+                    <div class="listing-seller">
+                        Listed by {{ product.seller.full_name }}
+                    </div>
+
+                    <div class="product-bottom">
+
+                        <strong>
+                            {% if product.listing_type == 'BORROW' %}
+                                FREE
+                            {% else %}
+                                ₹{{ product.price }}
+                            {% endif %}
+                        </strong>
+
+                        <span class="product-arrow">↗</span>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="kit-no-match">
+
+            <span>⌕</span>
+
+            <h3>No exact matches found yet.</h3>
+
+            <p>
+                We could not find any active listing matching
+                this request. Check back when new products are posted.
+            </p>
+
+            <a href="{{ url_for('main.home') }}#marketplace"
+               class="glass-btn">
+                Explore Marketplace ↗
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

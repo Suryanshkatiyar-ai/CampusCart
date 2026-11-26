@@ -1,0 +1,91 @@
+
+{% extends "base.html" %}
+
+{% block title %}Checkout | CampusCart{% endblock %}
+
+{% block content %}
+
+<section class="checkout-section">
+
+    <div class="cart-heading">
+        <span class="eyebrow">ALMOST THERE</span>
+        <h1>Confirm your <span class="gradient-text">order.</span></h1>
+        <p>Review your items before placing the order.</p>
+    </div>
+
+    <div class="checkout-card">
+
+        <div class="checkout-products">
+
+            <h2>Order Items</h2>
+
+            {% for item in cart_items %}
+
+            <div class="checkout-item">
+
+                <div>
+                    <strong>{{ item.listing.title }}</strong>
+                    <p>{{ item.listing.listing_type }} · {{ item.listing.category }}</p>
+                </div>
+
+                <strong>
+                    {% if item.listing.listing_type == 'BORROW' %}
+                        FREE
+                    {% else %}
+                        ₹{{ item.listing.price }}
+                    {% endif %}
+                </strong>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <div class="checkout-payment">
+
+            <span class="eyebrow">FULFILLMENT METHOD</span>
+
+            <h2>Campus Pickup</h2>
+
+            <p>
+                Your order will be reserved for campus exchange.
+                Coordinate the handover with the seller.
+            </p>
+
+            <div class="pickup-notice">
+                ✦ No online payment is collected by this demo.
+                Settlement will be handled offline.
+            </div>
+
+            <div class="summary-total">
+                <span>Final Total</span>
+                <strong>₹{{ total }}</strong>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('main.checkout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="listing-submit">
+                    Confirm & Place Order ↗
+                </button>
+
+            </form>
+
+            <a href="{{ url_for('main.cart') }}"
+               class="back-link">
+                ← Back to Cart
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

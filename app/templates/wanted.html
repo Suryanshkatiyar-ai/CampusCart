@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}Wanted Products | CampusCart{% endblock %}
+
+{% block content %}
+
+<section class="wanted-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="wanted-heading reveal">
+
+        <span class="eyebrow">
+            YOUR NEED. OUR CAMPUS COMMUNITY.
+        </span>
+
+        <h1>
+            Don't just search.<br>
+            <span class="gradient-text">Post what you need.</span>
+        </h1>
+
+        <p>
+            Can't find a product? Let other students know.
+            CampusCart will help you discover matching listings.
+        </p>
+
+        <a href="{{ url_for('main.create_wanted_request') }}"
+           class="primary-btn">
+            + Post a Wanted Request
+        </a>
+
+    </div>
+
+
+    <!-- REQUEST BOARD -->
+
+    <div class="wanted-board-heading">
+
+        <div>
+            <span class="eyebrow">CAMPUS REQUEST BOARD</span>
+            <h2>What students are <span class="gradient-text">looking for.</span></h2>
+        </div>
+
+        <span class="market-label">
+            {{ wanted_requests|length }} OPEN REQUESTS
+        </span>
+
+    </div>
+
+
+    <div class="wanted-grid">
+
+        {% for item in wanted_requests %}
+
+        <a href="{{ url_for('main.wanted_detail', request_id=item.id) }}"
+           class="wanted-card reveal">
+
+            <div class="wanted-card-top">
+
+                <span class="wanted-icon">⌕</span>
+
+                <span class="wanted-status">
+                    OPEN REQUEST
+                </span>
+
+            </div>
+
+
+            <span class="kit-category">
+                {{ item.category }}
+            </span>
+
+
+            <h3>{{ item.title }}</h3>
+
+
+            <p class="wanted-description">
+                {{ item.description|truncate(130) }}
+            </p>
+
+
+            <div class="wanted-card-bottom">
+
+                <div>
+
+                    <span class="price-label">
+                        MAXIMUM BUDGET
+                    </span>
+
+                    <strong>
+
+                        {% if item.max_price and item.max_price > 0 %}
+
+                            ₹{{ item.max_price }}
+
+                        {% else %}
+
+                            No limit specified
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <span class="product-arrow">↗</span>
+
+            </div>
+
+
+            <div class="wanted-owner">
+                Requested by {{ item.user.full_name }}
+            </div>
+
+        </a>
+
+        {% else %}
+
+        <div class="empty-market">
+
+            <span>⌕</span>
+
+            <h3>No requests yet</h3>
+
+            <p>
+                Be the first student to post a wanted product.
+            </p>
+
+            <a href="{{ url_for('main.create_wanted_request') }}"
+               class="primary-btn">
+                Create First Request ↗
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

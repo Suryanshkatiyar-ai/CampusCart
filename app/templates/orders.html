@@ -1,0 +1,80 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Orders | CampusCart{% endblock %}
+
+{% block content %}
+
+<section class="orders-section">
+
+    <div class="cart-heading">
+        <span class="eyebrow">YOUR CAMPUS ACTIVITY</span>
+        <h1>My <span class="gradient-text">Orders.</span></h1>
+        <p>All your campus purchases and reservations in one place.</p>
+    </div>
+
+
+    <div class="orders-list">
+
+        {% for order in orders %}
+
+        <a href="{{ url_for('main.order_detail', order_id=order.id) }}"
+           class="order-card">
+
+            <div class="order-card-top">
+
+                <div>
+                    <span class="eyebrow">ORDER #{{ order.id }}</span>
+                    <h3>{{ order.items|length }} item(s)</h3>
+                </div>
+
+                <span class="order-status">
+                    {{ order.status.replace('_', ' ') }}
+                </span>
+
+            </div>
+
+            <div class="order-products-preview">
+
+                {% for item in order.items %}
+
+                    <span>{{ item.product_title }}</span>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="order-card-bottom">
+
+                <span>
+                    {{ order.created_at.strftime('%d %b %Y') }}
+                </span>
+
+                <strong>₹{{ order.total_amount }}</strong>
+
+                <span class="product-arrow">↗</span>
+
+            </div>
+
+        </a>
+
+        {% else %}
+
+        <div class="cart-empty">
+            <span>📦</span>
+            <h3>No orders yet.</h3>
+            <p>Your placed orders will appear here.</p>
+
+            <a href="{{ url_for('main.home') }}#marketplace"
+               class="primary-btn">
+                Explore Marketplace ↗
+            </a>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

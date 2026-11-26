@@ -1,0 +1,138 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Cart | CampusCart{% endblock %}
+
+{% block content %}
+
+<section class="cart-section">
+
+    <div class="cart-heading">
+        <span class="eyebrow">YOUR CAMPUS PICKS</span>
+        <h1>Shopping <span class="gradient-text">Cart.</span></h1>
+        <p>Review your selected campus essentials.</p>
+    </div>
+
+
+    <div class="cart-layout">
+
+        <div class="cart-items">
+
+            {% for item in cart_items %}
+
+            <div class="cart-item-card">
+
+                <div class="cart-product-image">
+
+                    {% if item.listing.image_url %}
+                        <img src="{{ item.listing.image_url }}"
+                             alt="{{ item.listing.title }}">
+                    {% else %}
+                        <span>📦</span>
+                    {% endif %}
+
+                </div>
+
+                <div class="cart-product-info">
+
+                    <span class="eyebrow">
+                        {{ item.listing.category }}
+                    </span>
+
+                    <h3>{{ item.listing.title }}</h3>
+
+                    <p>{{ item.listing.listing_type }} · {{ item.listing.condition }}</p>
+
+                    {% if not item.listing.is_active %}
+                        <span class="unavailable-label">Unavailable</span>
+                    {% elif item.listing.seller_id == current_user.id %}
+                        <span class="unavailable-label">Your own listing</span>
+                    {% endif %}
+
+                    <strong>
+                        {% if item.listing.listing_type == 'BORROW' %}
+                            FREE
+                        {% else %}
+                            ₹{{ item.listing.price }}
+                        {% endif %}
+                    </strong>
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('main.remove_from_cart', item_id=item.id) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button class="remove-cart-btn" type="submit">
+                        Remove ✕
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% else %}
+
+            <div class="cart-empty">
+                <span>🛒</span>
+                <h3>Your cart is empty.</h3>
+                <p>Discover something useful for your campus life.</p>
+
+                <a href="{{ url_for('main.home') }}#marketplace"
+                   class="primary-btn">
+                    Explore Marketplace ↗
+                </a>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        {% if cart_items %}
+
+        <aside class="cart-summary">
+
+            <span class="eyebrow">ORDER SUMMARY</span>
+
+            <h2>Checkout details</h2>
+
+            <div class="summary-line">
+                <span>Items</span>
+                <strong>{{ cart_items|length }}</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Subtotal</span>
+                <strong>₹{{ total }}</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Payment</span>
+                <strong>Offline</strong>
+            </div>
+
+            <div class="summary-total">
+                <span>Total</span>
+                <strong>₹{{ total }}</strong>
+            </div>
+
+            <a href="{{ url_for('main.checkout') }}"
+               class="primary-btn checkout-button">
+                Proceed to Checkout ↗
+            </a>
+
+            <p>Campus pickup · Offline settlement</p>
+
+        </aside>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

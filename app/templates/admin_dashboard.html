@@ -1,0 +1,387 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Panel | CampusCart{% endblock %}
+
+{% block content %}
+
+<section class="admin-section">
+
+    <!-- ADMIN HEADER -->
+
+    <div class="admin-header reveal">
+
+        <div>
+
+            <span class="eyebrow">
+                CAMPUSCART CONTROL CENTER
+            </span>
+
+            <h1>
+                Admin <span class="gradient-text">Dashboard.</span>
+            </h1>
+
+            <p>
+                Manage students, listings and marketplace orders.
+            </p>
+
+        </div>
+
+        <span class="admin-badge">
+            🛡️ ADMIN ACCESS
+        </span>
+
+    </div>
+
+    <!-- STATISTICS -->
+
+    <div class="admin-stats">
+
+        <div class="admin-stat-card reveal">
+            <span>👥</span>
+            <strong>{{ stats.total_users }}</strong>
+            <p>Total Students</p>
+        </div>
+
+        <div class="admin-stat-card reveal">
+            <span>🛍️</span>
+            <strong>{{ stats.total_listings }}</strong>
+            <p>Total Listings</p>
+        </div>
+
+        <div class="admin-stat-card reveal">
+            <span>◷</span>
+            <strong>{{ stats.pending_listings }}</strong>
+            <p>Pending Approval</p>
+        </div>
+
+        <div class="admin-stat-card reveal">
+            <span>✓</span>
+            <strong>{{ stats.approved_listings }}</strong>
+            <p>Approved Listings</p>
+        </div>
+
+        <div class="admin-stat-card reveal">
+            <span>📦</span>
+            <strong>{{ stats.total_orders }}</strong>
+            <p>Total Orders</p>
+        </div>
+
+    </div>
+
+    <!-- PENDING LISTINGS -->
+
+    <div class="admin-panel reveal">
+
+        <div class="admin-panel-heading">
+
+            <div>
+                <span class="eyebrow">MODERATION CENTER</span>
+                <h2>Pending Product Listings</h2>
+            </div>
+
+            <span class="pending-count">
+                {{ pending_listings|length }} Pending
+            </span>
+
+        </div>
+
+        {% for product in pending_listings %}
+
+        <div class="admin-listing-row">
+
+            <div class="admin-listing-image">
+
+                {% if product.image_url %}
+
+                    <img src="{{ product.image_url }}"
+                         alt="{{ product.title }}">
+
+                {% else %}
+
+                    <span>📦</span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="admin-listing-info">
+
+                <span class="kit-category">
+                    {{ product.category }}
+                </span>
+
+                <h3>{{ product.title }}</h3>
+
+                <p>
+                    Seller: {{ product.seller.full_name }}
+                </p>
+
+                <p>
+                    {{ product.listing_type }} · {{ product.condition }}
+                </p>
+
+                <strong>
+                    {% if product.listing_type == 'BORROW' %}
+                        FREE
+                    {% else %}
+                        ₹{{ product.price }}
+                    {% endif %}
+                </strong>
+
+            </div>
+
+            <div class="admin-actions">
+
+                <form method="POST"
+                      action="{{ url_for('main.moderate_listing', listing_id=product.id) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="hidden"
+                           name="action"
+                           value="approve">
+
+                    <button type="submit"
+                            class="admin-approve">
+                        Approve ✓
+                    </button>
+
+                </form>
+
+                <form method="POST"
+                      action="{{ url_for('main.moderate_listing', listing_id=product.id) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="hidden"
+                           name="action"
+                           value="reject">
+
+                    <button type="submit"
+                            class="admin-reject">
+                        Reject ✕
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="admin-empty">
+            <span>✓</span>
+            <h3>All caught up!</h3>
+            <p>There are no pending listings right now.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- APPROVED LISTINGS -->
+
+    <div class="admin-panel reveal">
+
+        <div class="admin-panel-heading">
+
+            <div>
+                <span class="eyebrow">MARKETPLACE CONTROL</span>
+                <h2>Approved Listings</h2>
+            </div>
+
+        </div>
+
+        {% for product in approved_listings %}
+
+        <div class="admin-listing-row">
+
+            <div class="admin-listing-info">
+
+                <h3>{{ product.title }}</h3>
+
+                <p>
+                    Seller: {{ product.seller.full_name }}
+                </p>
+
+                <strong>
+                    {% if product.listing_type == 'BORROW' %}
+                        FREE
+                    {% else %}
+                        ₹{{ product.price }}
+                    {% endif %}
+                </strong>
+
+                <span class="listing-availability">
+                    {% if product.is_active %}
+                        Available in marketplace
+                    {% else %}
+                        Currently unavailable
+                    {% endif %}
+                </span>
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('main.toggle_listing', listing_id=product.id) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="admin-toggle">
+
+                    {% if product.is_active %}
+                        Deactivate
+                    {% else %}
+                        Reactivate
+                    {% endif %}
+
+                </button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <div class="admin-empty">
+            <p>No approved listings available.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- ORDER MANAGEMENT -->
+
+    <div class="admin-panel reveal">
+
+        <div class="admin-panel-heading">
+
+            <div>
+                <span class="eyebrow">TRANSACTION MANAGEMENT</span>
+                <h2>Recent Orders</h2>
+            </div>
+
+        </div>
+
+        {% for order in recent_orders %}
+
+        <div class="admin-order-row">
+
+            <div>
+
+                <span class="eyebrow">
+                    ORDER #{{ order.id }}
+                </span>
+
+                <h3>{{ order.user.full_name }}</h3>
+
+                <p>
+                    {{ order.items|length }} product(s)
+                    · ₹{{ order.total_amount }}
+                </p>
+
+                <span class="order-status">
+                    {{ order.status }}
+                </span>
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('main.update_order_status', order_id=order.id) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <select name="status" required>
+
+                    <option value="CONFIRMED">Confirmed</option>
+
+                    <option value="READY_FOR_PICKUP">
+                        Ready for Pickup
+                    </option>
+
+                    <option value="COMPLETED">Completed</option>
+
+                    <option value="CANCELLED">Cancelled</option>
+
+                </select>
+
+                <button type="submit" class="search-btn">
+                    Update Status
+                </button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <div class="admin-empty">
+            <p>No orders have been placed yet.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- STUDENT MANAGEMENT -->
+
+    <div class="admin-panel reveal">
+
+        <div class="admin-panel-heading">
+
+            <div>
+                <span class="eyebrow">COMMUNITY MANAGEMENT</span>
+                <h2>Recently Registered Students</h2>
+            </div>
+
+        </div>
+
+        {% for student in recent_users %}
+
+        <div class="admin-user-row">
+
+            <div class="admin-avatar">
+                {{ student.full_name[0]|upper }}
+            </div>
+
+            <div class="admin-user-info">
+
+                <strong>{{ student.full_name }}</strong>
+
+                <p>{{ student.email }}</p>
+
+                <p>{{ student.college }}</p>
+
+            </div>
+
+            <span class="admin-role">
+                {{ student.role|upper }}
+            </span>
+
+        </div>
+
+        {% else %}
+
+        <div class="admin-empty">
+            <p>No registered students found.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

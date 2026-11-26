@@ -1,0 +1,139 @@
+
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} | CampusCart{% endblock %}
+
+{% block content %}
+
+<section class="orders-section">
+
+    <a href="{{ url_for('main.orders') }}" class="back-link">
+        ← Back to My Orders
+    </a>
+
+    <div class="cart-heading">
+        <span class="eyebrow">ORDER CONFIRMATION</span>
+        <h1>Order <span class="gradient-text">#{{ order.id }}</span></h1>
+        <p>
+            Placed on {{ order.created_at.strftime('%d %B %Y, %I:%M %p') }}
+        </p>
+    </div>
+
+
+    <div class="order-detail-card">
+
+        <div class="order-detail-header">
+
+            <div>
+                <span class="eyebrow">CURRENT ORDER STATUS</span>
+                <h2>{{ order.status.replace('_', ' ') }}</h2>
+            </div>
+
+            <span class="order-status">
+                {{ order.status }}
+            </span>
+
+        </div>
+
+
+        <div class="tracking-timeline">
+
+            <div class="tracking-step active">
+                <span>✓</span>
+                <div>
+                    <strong>Order Placed</strong>
+                    <p>Your order has been recorded successfully.</p>
+                </div>
+            </div>
+
+            <div class="tracking-step
+                {% if order.status in ['CONFIRMED', 'READY_FOR_PICKUP', 'COMPLETED'] %}
+                    active
+                {% endif %}">
+
+                <span>2</span>
+                <div>
+                    <strong>Order Confirmed</strong>
+                    <p>Pending seller confirmation.</p>
+                </div>
+
+            </div>
+
+            <div class="tracking-step
+                {% if order.status in ['READY_FOR_PICKUP', 'COMPLETED'] %}
+                    active
+                {% endif %}">
+
+                <span>3</span>
+                <div>
+                    <strong>Ready for Pickup</strong>
+                    <p>Coordinate the exchange at your campus.</p>
+                </div>
+
+            </div>
+
+            <div class="tracking-step
+                {% if order.status == 'COMPLETED' %}
+                    active
+                {% endif %}">
+
+                <span>4</span>
+                <div>
+                    <strong>Completed</strong>
+                    <p>Campus exchange has been completed.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% if order.status == 'CANCELLED' %}
+
+            <div class="pickup-notice">
+                This order has been cancelled.
+            </div>
+
+        {% else %}
+
+            <div class="pickup-notice">
+                Campus Pickup · Offline Settlement
+            </div>
+
+        {% endif %}
+
+
+        <h3 class="ordered-products-heading">Ordered Products</h3>
+
+        {% for item in order.items %}
+
+        <div class="checkout-item">
+
+            <div>
+                <strong>{{ item.product_title }}</strong>
+                <p>{{ item.listing_type }}</p>
+            </div>
+
+            <strong>
+                {% if item.listing_type == 'BORROW' %}
+                    FREE
+                {% else %}
+                    ₹{{ item.price }}
+                {% endif %}
+            </strong>
+
+        </div>
+
+        {% endfor %}
+
+
+        <div class="summary-total">
+            <span>Order Total</span>
+            <strong>₹{{ order.total_amount }}</strong>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

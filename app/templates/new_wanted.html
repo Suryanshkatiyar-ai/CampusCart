@@ -1,0 +1,108 @@
+
+{% extends "base.html" %}
+
+{% block title %}Post a Request | CampusCart{% endblock %}
+
+{% block content %}
+
+<section class="wanted-form-section">
+
+    <div class="listing-heading">
+
+        <span class="eyebrow">LET THE CAMPUS KNOW</span>
+
+        <h1>
+            What do you <span class="gradient-text">need?</span>
+        </h1>
+
+        <p>
+            Create a request and discover matching products
+            listed by other students.
+        </p>
+
+    </div>
+
+
+    <div class="listing-form-card">
+
+        <form method="POST"
+              action="{{ url_for('main.create_wanted_request') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+
+            <label>What product are you looking for? *</label>
+
+            <input
+                type="text"
+                name="title"
+                placeholder="e.g. Python Programming Book"
+                maxlength="120"
+                required
+            >
+
+
+            <label>Product Category *</label>
+
+            <select name="category" required>
+
+                <option value="">Select category</option>
+
+                <option value="Books">Books</option>
+
+                <option value="Electronics">Electronics</option>
+
+                <option value="Stationery">Stationery</option>
+
+                <option value="Lab Essentials">Lab Essentials</option>
+
+                <option value="Other">Other</option>
+
+            </select>
+
+
+            <label>Describe what you need *</label>
+
+            <textarea
+                name="description"
+                rows="5"
+                maxlength="2000"
+                placeholder="Mention the product, preferred condition and other details..."
+                required
+            ></textarea>
+
+
+            <label>Maximum Budget (₹) – Optional</label>
+
+            <input
+                type="number"
+                name="max_price"
+                min="0"
+                max="99999999.99"
+                step="0.01"
+                placeholder="e.g. 300"
+            >
+
+            <p class="field-hint">
+                Leave blank or enter 0 if you do not have a fixed budget.
+            </p>
+
+
+            <button type="submit" class="listing-submit">
+                Publish Wanted Request ↗
+            </button>
+
+        </form>
+
+
+        <p class="listing-note">
+            ✦ Active listings matching your request will be discovered automatically.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

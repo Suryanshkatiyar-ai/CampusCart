@@ -25,7 +25,10 @@ def load_user(user_id):
 
 
 def create_app():
-    app = Flask(__name__)
+    if os.getenv("VERCEL"):
+        app = Flask(__name__, instance_path="/tmp/campuscart-instance")
+    else:
+        app = Flask(__name__)
 
     os.makedirs(app.instance_path, exist_ok=True)
 
@@ -74,3 +77,4 @@ def create_app():
             db.session.commit()
 
     return app
+
